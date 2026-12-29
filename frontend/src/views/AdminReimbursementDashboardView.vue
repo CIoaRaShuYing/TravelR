@@ -38,11 +38,13 @@ const categoryLabels: Record<ExpenseCategory, string> = {
   ReturnTransport: '回程交通',
   Lodging: '住宿',
   OfficeSupplies: '办公用品',
+  HardwarePurchase: '硬件采购',
+  ThirdPartySoftwareTesting: '软件第三方测试',
   Meal: '餐费',
   Other: '其他',
   Unspecified: '未分类',
 }
-const categoryOptions: ExpenseCategory[] = ['DepartureTransport', 'ReturnTransport', 'Lodging', 'OfficeSupplies', 'Meal', 'Other']
+const categoryOptions: ExpenseCategory[] = ['DepartureTransport', 'ReturnTransport', 'Lodging', 'OfficeSupplies', 'HardwarePurchase', 'ThirdPartySoftwareTesting', 'Meal', 'Other']
 const claimStatusLabels: Record<ClaimStatus, string> = { Draft: '草稿', Submitted: '待审批', Approved: '已批准', Rejected: '已驳回', Cancelled: '已作废' }
 
 function money(value: number) { return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(value) }
@@ -172,7 +174,7 @@ onMounted(async () => { await loadOptions(); await load() })
 
     <div class="table-shell desktop-table" v-loading="loading">
       <el-table :data="rows" empty-text="当前条件下没有费用明细。">
-        <el-table-column label="费用类别" width="115"><template #default="scope"><el-tag effect="plain">{{ categoryLabel(scope.row.category) }}</el-tag></template></el-table-column>
+        <el-table-column label="费用类别" width="145"><template #default="scope"><el-tag effect="plain">{{ categoryLabel(scope.row.category) }}</el-tag></template></el-table-column>
         <el-table-column label="费用日期" width="115"><template #default="scope">{{ date(scope.row.expenseDate) }}</template></el-table-column>
         <el-table-column label="金额" width="125" align="right"><template #default="scope"><strong v-if="scope.row.amount != null">{{ money(scope.row.amount) }}</strong><span v-else class="amount-pending">金额待填写</span></template></el-table-column>
         <el-table-column label="申请人" min-width="140"><template #default="scope"><div class="primary-cell"><strong>{{ scope.row.applicantName }}</strong><span>{{ scope.row.applicantId.slice(0, 8) }}</span></div></template></el-table-column>

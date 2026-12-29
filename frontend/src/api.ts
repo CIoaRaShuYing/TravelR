@@ -6,7 +6,7 @@ export type PayoutStatus = 'NotApplicable' | 'Pending' | 'Paid'
 export type PayrollPeriodStatus = 'Draft' | 'ReadyForPayout' | 'Completed' | 'Cancelled'
 export type ArchiveState = 'all' | 'archived' | 'unarchived'
 export type MealAllowanceStatus = 'Draft' | 'PendingTravelReview' | 'PendingReview' | 'Approved' | 'Rejected' | 'Cancelled'
-export type ExpenseCategory = 'DepartureTransport' | 'ReturnTransport' | 'Lodging' | 'OfficeSupplies' | 'Meal' | 'Other' | 'Unspecified'
+export type ExpenseCategory = 'DepartureTransport' | 'ReturnTransport' | 'Lodging' | 'OfficeSupplies' | 'HardwarePurchase' | 'ThirdPartySoftwareTesting' | 'Meal' | 'Other' | 'Unspecified'
 
 export type Session = {
   token: string
@@ -299,7 +299,9 @@ export type Attachment = {
   bindingStatus?: string
 }
 
-export type AttachmentPurpose = 'Invoice' | 'PaymentRecord'
+export type AttachmentPurpose = 'Invoice' | 'PaymentRecord' | 'Contract'
+export const attachmentLabels: Record<AttachmentPurpose, string> = { Invoice: '发票', PaymentRecord: '支付记录', Contract: '合同' }
+export const attachmentPurposes = Object.keys(attachmentLabels) as AttachmentPurpose[]
 
 export type ExpenseItem = {
   id: string

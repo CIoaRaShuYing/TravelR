@@ -10,10 +10,10 @@ public enum ClaimType { Travel, General }
 public enum ClaimStatus { Draft, Submitted, Approved, Rejected, Cancelled }
 public enum PayoutStatus { NotApplicable, Pending, Paid }
 public enum MealAllowanceStatus { Draft, PendingTravelReview, PendingReview, Approved, Rejected, Cancelled }
-public enum ExpenseCategory { DepartureTransport, ReturnTransport, Lodging, OfficeSupplies, Meal, Other, Unspecified }
+public enum ExpenseCategory { DepartureTransport, ReturnTransport, Lodging, OfficeSupplies, Meal, Other, Unspecified, HardwarePurchase, ThirdPartySoftwareTesting }
 public enum AttachmentScanStatus { Pending, Accepted, Rejected }
 public enum AttachmentBindingStatus { Staged, Bound }
-public enum AttachmentPurpose { Invoice, PaymentRecord }
+public enum AttachmentPurpose { Invoice, PaymentRecord, Contract }
 public enum PayrollPeriodStatus { Draft, ReadyForPayout, Completed, Cancelled }
 
 public sealed class AppUser : IdentityUser<Guid>

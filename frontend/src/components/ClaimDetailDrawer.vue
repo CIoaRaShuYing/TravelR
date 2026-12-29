@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { attachmentLabels, attachmentPurposes } from '../api'
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download, View } from '@element-plus/icons-vue'
@@ -28,8 +29,11 @@ const mealStatusLabels: Record<string, string> = {
   Rejected: '餐补已驳回',
   Cancelled: '餐补已作废',
 }
-const categoryLabels: Record<string, string> = { DepartureTransport: '去程交通', ReturnTransport: '回程交通', Lodging: '住宿', OfficeSupplies: '办公用品', Meal: '餐费', Other: '其他' }
-const attachmentPurposes: AttachmentPurpose[] = ['Invoice', 'PaymentRecord']
+const categoryLabels: Record<string, string> = {
+  DepartureTransport: '去程交通', ReturnTransport: '回程交通', Lodging: '住宿', OfficeSupplies: '办公用品',
+  HardwarePurchase: '硬件采购',
+  ThirdPartySoftwareTesting: '软件第三方测试', Meal: '餐费', Other: '其他',
+}
 
 function money(value: number) { return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(value) }
 function dateTime(value?: string | null) { return value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '-' }
@@ -160,7 +164,7 @@ watch(() => props.modelValue, open => { if (open) initialize() })
                 <dl><div><dt>日期</dt><dd>{{ item.expenseDate || '-' }}</dd></div><div><dt>商户</dt><dd>{{ item.merchant || '-' }}</dd></div><div v-if="item.note"><dt>备注</dt><dd>{{ item.note }}</dd></div></dl>
                 <div v-if="item.attachments.length" class="detail-evidence-groups">
                   <section v-for="purpose in attachmentPurposes" :key="purpose" v-show="attachmentsFor(item, purpose).length" class="detail-evidence-group">
-                    <div class="detail-evidence-group__label"><span>{{ purpose === 'Invoice' ? '发票' : '支付记录' }}</span><small>{{ attachmentsFor(item, purpose).length }} 份</small></div>
+                    <div class="detail-evidence-group__label"><span>{{ attachmentLabels[purpose] }}</span><small>{{ attachmentsFor(item, purpose).length }} 份</small></div>
                     <div class="detail-attachments">
                       <div v-for="attachment in attachmentsFor(item, purpose)" :key="attachment.id" class="detail-attachment-file"><span>{{ attachment.originalFileName }}</span><div><el-tooltip content="在线预览"><el-button text circle :icon="View" aria-label="预览凭证" @click="previewAttachment(attachment)" /></el-tooltip><el-tooltip content="下载凭证"><el-button text circle :icon="Download" aria-label="下载凭证" @click="downloadAttachment(attachment)" /></el-tooltip></div></div>
                     </div>

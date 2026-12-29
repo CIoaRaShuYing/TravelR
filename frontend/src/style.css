@@ -141,10 +141,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline
 .expense-add-row .el-button:hover, .expense-add-row .el-button:focus-visible { color: var(--spruce); border-color: #92afa4; background: #edf4f0; }
 .attachment-form-item { margin-bottom: 0; }
 .attachment-field { width: 100%; }
-.evidence-upload-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.evidence-upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
 .evidence-upload-zone { min-width: 0; padding: 12px; border: 1px solid #dbe5e1; border-radius: 7px; background: #f8faf9; }
 .evidence-upload-zone--invoice { --evidence-accent: #397c69; --evidence-soft: #edf6f2; --evidence-line: #a9c7bc; }
-.evidence-upload-zone--payment { --evidence-accent: #9a6b1f; --evidence-soft: #fbf5e8; --evidence-line: #d8bd88; }
+.evidence-upload-zone--contract { --evidence-accent: #356492; --evidence-soft: #eff5fc; --evidence-line: #adc6df; }
+.evidence-upload-zone--paymentrecord { --evidence-accent: #9a6b1f; --evidence-soft: #fbf5e8; --evidence-line: #d8bd88; }
 .evidence-upload-zone__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
 .evidence-upload-zone__head > div { display: flex; align-items: baseline; gap: 8px; }
 .evidence-upload-zone__head strong { color: var(--evidence-accent); font-size: 13px; }

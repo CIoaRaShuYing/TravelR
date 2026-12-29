@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { attachmentLabels, attachmentPurposes } from '../api'
 import { computed, reactive, ref } from 'vue'
 import { ElMessage, type UploadFile } from 'element-plus'
 import { Delete, Download, Plus, Upload, View } from '@element-plus/icons-vue'
@@ -51,15 +52,17 @@ const categoryLabels: Record<ExpenseCategory, string> = {
   ReturnTransport: '回程交通',
   Lodging: '住宿',
   OfficeSupplies: '办公用品',
+  HardwarePurchase: '硬件采购',
+  ThirdPartySoftwareTesting: '软件第三方测试',
   Meal: '餐费',
   Other: '其他',
   Unspecified: '未选择',
 }
-const categoryOptions: ExpenseCategory[] = ['DepartureTransport', 'ReturnTransport', 'Lodging', 'OfficeSupplies', 'Meal', 'Other']
-const attachmentPurposeOptions: Array<{ value: AttachmentPurpose; label: string; action: string }> = [
-  { value: 'Invoice', label: '发票', action: '发票上传' },
-  { value: 'PaymentRecord', label: '支付记录', action: '支付记录上传' },
-]
+const categoryOptions: ExpenseCategory[] = ['DepartureTransport', 'ReturnTransport', 'Lodging', 'OfficeSupplies', 'HardwarePurchase', 'ThirdPartySoftwareTesting', 'Meal', 'Other']
+const attachmentPurposeOptions = attachmentPurposes.map(value => ({ value, label: attachmentLabels[value] }))
+const hasPendingUploads = computed(() =>
+  form.expenseItems.some(item => attachmentPurposes.some(purpose => item.uploading[purpose] > 0)),
+)
 const totalAmount = computed(() => form.expenseItems.reduce((sum, item) => sum + Number(item.amount ?? 0), 0))
 const title = computed(() => currentClaim.value ? `编辑报销 · ${currentClaim.value.claimNumber}` : '新增报销')
 const mealAllowanceDays = computed(() => {
@@ -84,7 +87,7 @@ function newClientKey() {
 }
 
 function newExpenseItem(category: '' | ExpenseCategory = ''): EditorExpenseItem {
-  return { clientKey: newClientKey(), category, amount: undefined, expenseDate: '', merchant: '', note: '', attachments: [], uploading: { Invoice: 0, PaymentRecord: 0 } }
+  return { clientKey: newClientKey(), category, amount: undefined, expenseDate: '', merchant: '', note: '', attachments: [], uploading: { Invoice: 0, PaymentRecord: 0, Contract: 0 } }
 }
 
 function defaultExpenseItems(type: ClaimType) {
@@ -128,7 +131,7 @@ async function initialize() {
       merchant: item.merchant ?? '',
       note: item.note ?? '',
       attachments: [...item.attachments],
-      uploading: { Invoice: 0, PaymentRecord: 0 },
+      uploading: { Invoice: 0, PaymentRecord: 0, Contract: 0 },
     }))
     if (!projects.value.some(project => project.id === claim.currentVersion.projectId)) {
       projects.value.push({
@@ -171,8 +174,9 @@ async function uploadAttachment(item: EditorExpenseItem, purpose: AttachmentPurp
   if (file.size > 10 * 1024 * 1024) { ElMessage.error('单个凭证不能超过 10MB。'); return }
   item.uploading[purpose] += 1
   try {
-    item.attachments.push(await api.uploadStagedAttachment(file, purpose))
-    const label = purpose === 'Invoice' ? '发票' : '支付记录'
+    const attachment = await api.uploadStagedAttachment(file, purpose)
+    item.attachments.push(attachment)
+    const label = attachmentLabels[purpose]
     ElMessage.success(`${label}已上传。`)
   } catch (error) {
     ElMessage.error(api.message(error, '凭证上传失败。'))
@@ -241,7 +245,7 @@ function validateForSubmit(): string | null {
     if (!item.amount || item.amount <= 0) return `请填写${itemLabel}的金额。`
     if (!item.expenseDate) return `请选择${itemLabel}的费用日期。`
     if (!item.merchant.trim()) return `请填写${itemLabel}的商户或承运方。`
-    if (item.attachments.length === 0) return `请上传${itemLabel}的发票或支付记录。`
+    if (item.attachments.length === 0) return `请上传${itemLabel}的发票、支付记录或合同。`
   }
 
   if (form.type === 'Travel') {
@@ -252,6 +256,10 @@ function validateForSubmit(): string | null {
 }
 
 async function persistDraft() {
+  if (hasPendingUploads.value) {
+    ElMessage.warning('请等待所有凭证上传完成。')
+    return null
+  }
   const draft = payload()
   if (!draft) return null
   if (!currentClaim.value) {
@@ -348,7 +356,7 @@ function handleDialogOpen() { initialize() }
 
         <section class="editor-section">
           <div class="section-heading">
-            <div><h3>费用明细 <span class="required-mark" aria-hidden="true">*</span></h3><p>至少添加一项；每项提交前需上传发票或支付记录，凭证是否有效由管理员审核。</p></div>
+            <div><h3>费用明细 <span class="required-mark" aria-hidden="true">*</span></h3><p>至少添加一项；每项提交前需上传发票、支付记录或合同，凭证是否有效由管理员审核。</p></div>
           </div>
           <div class="expense-list">
             <article v-for="(item, index) in form.expenseItems" :key="item.clientKey" class="expense-item">
@@ -360,10 +368,10 @@ function handleDialogOpen() { initialize() }
                 <el-form-item label="商户 / 承运方" required><el-input v-model="item.merchant" maxlength="200" /></el-form-item>
               </div>
               <el-form-item label="备注"><el-input v-model="item.note" maxlength="500" placeholder="可选" /></el-form-item>
-              <el-form-item label="凭证（发票或支付记录至少一项）" required class="attachment-form-item">
+              <el-form-item label="凭证（发票、支付记录或合同至少一项）" required class="attachment-form-item">
                 <div class="attachment-field">
                   <div class="evidence-upload-grid">
-                    <section v-for="purpose in attachmentPurposeOptions" :key="purpose.value" class="evidence-upload-zone" :class="`evidence-upload-zone--${purpose.value === 'Invoice' ? 'invoice' : 'payment'}`">
+                    <section v-for="purpose in attachmentPurposeOptions" :key="purpose.value" class="evidence-upload-zone" :class="`evidence-upload-zone--${purpose.value.toLowerCase()}`">
                       <div class="evidence-upload-zone__head">
                         <div><strong>{{ purpose.label }}</strong><span>{{ attachmentsFor(item, purpose.value).length }} 份</span></div>
                         <small>可选其一</small>
@@ -381,7 +389,7 @@ function handleDialogOpen() { initialize() }
                         <div class="evidence-drop-content">
                           <el-icon><Upload /></el-icon>
                           <strong>{{ item.uploading[purpose.value] > 0 ? '正在上传…' : `拖拽${purpose.label}到这里` }}</strong>
-                          <span>或点击{{ purpose.action }} · JPG、PNG、PDF · 单个不超过 10MB</span>
+                          <span>或点击上传{{ purpose.label }} · JPG、PNG、PDF · 单个不超过 10MB</span>
                         </div>
                       </el-upload>
                       <div v-if="attachmentsFor(item, purpose.value).length" class="attachment-list">
@@ -404,7 +412,11 @@ function handleDialogOpen() { initialize() }
     <template #footer>
       <div class="claim-editor-footer">
         <span>当前合计 <strong>{{ totalAmount.toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' }) }}</strong></span>
-        <div><el-button @click="dialogOpen = false">取消</el-button><el-button :loading="loading" @click="saveDraft">保存草稿</el-button><el-button type="primary" :loading="loading" @click="submit">提交审核</el-button></div>
+        <div>
+          <el-button @click="dialogOpen = false">取消</el-button>
+          <el-button :loading="loading" :disabled="hasPendingUploads" @click="saveDraft">保存草稿</el-button>
+          <el-button type="primary" :loading="loading" :disabled="hasPendingUploads" @click="submit">提交审核</el-button>
+        </div>
       </div>
     </template>
   </el-dialog>

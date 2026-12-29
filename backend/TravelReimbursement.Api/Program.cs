@@ -347,7 +347,7 @@ secured.MapGet("/claims/{claimId:guid}/versions/{versionId:guid}", async (Guid c
 
 secured.MapPost("/attachments/staged", async (IFormFile file, AttachmentPurpose purpose, AppDbContext db, IPrivateFileStore fileStore, ClaimsPrincipal principal, HttpContext context, CancellationToken cancellationToken) =>
 {
-    if (!Enum.IsDefined(purpose)) return Results.BadRequest(new { code = "ATTACHMENT_PURPOSE_INVALID", message = "凭证类型必须是发票或支付记录。" });
+    if (!Enum.IsDefined(purpose)) return Results.BadRequest(new { code = "ATTACHMENT_PURPOSE_INVALID", message = "凭证类型必须是发票、支付记录或合同。" });
     var validation = await AttachmentFileValidator.ValidateAsync(file, cancellationToken);
     if (!validation.IsValid) return Results.BadRequest(new { code = "ATTACHMENT_INVALID", message = validation.ErrorMessage });
     var stored = await fileStore.SaveAsync(file, cancellationToken);

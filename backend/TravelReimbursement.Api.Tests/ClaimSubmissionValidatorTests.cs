@@ -88,7 +88,8 @@ public sealed class ClaimSubmissionValidatorTests
     [Theory]
     [InlineData(AttachmentPurpose.Invoice)]
     [InlineData(AttachmentPurpose.PaymentRecord)]
-    public void Either_attachment_purpose_satisfies_submission_requirement(AttachmentPurpose purpose)
+    [InlineData(AttachmentPurpose.Contract)]
+    public void Any_attachment_purpose_satisfies_submission_requirement(AttachmentPurpose purpose)
     {
         var item = CreateItem(ExpenseCategory.OfficeSupplies);
         item.AttachmentLinks[0].AttachmentAsset.Purpose = purpose;
